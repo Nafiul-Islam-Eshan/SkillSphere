@@ -1,4 +1,8 @@
+'use client'
 
+import { signUp } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
+import React, { useState } from "react";
 import Link from "next/link";
 import { FcGoogle } from "react-icons/fc";
 import { Button } from "@/components/ui/button";
@@ -8,6 +12,47 @@ import { Label } from "@/components/ui/label";
 import { GraduationCap } from "lucide-react";
 
 const RegisterForm = () => {
+
+    const router = useRouter();
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [image, setImage] = useState("");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [error, setError] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleRegister = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+
+        if (password !== confirmPassword) {
+            setError("Passwords do not match.");
+            return;
+        }
+        setError("");
+        setIsLoading(true);
+
+        try {
+            const result = await signUp.email({
+                name,
+                email,
+                password,
+                image: image.trim() || undefined,
+            })
+            if(result.error){
+                setError(result.error.message || "Registration Failed.");
+                return;
+            }
+            router.push("/login");
+        } 
+        catch {
+            setError("Something went wrong! Please try again.")    
+        }
+        finally{
+            setIsLoading(false);
+        }
+    }
+
     return (
         <Card className="w-full max-w-md">
             <CardHeader className="items-center text-center">
@@ -27,7 +72,9 @@ const RegisterForm = () => {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form className="space-y-4">
+                <form onSubmit={handleRegister} className="space-y-4">
+
+                    {/* Full Name field */}
                     <div className="space-y-2">
                         <Label htmlFor="name">Full Name</Label>
                         <Input
@@ -35,10 +82,14 @@ const RegisterForm = () => {
                             name="name"
                             type="text"
                             placeholder="Enter your full name"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            required
                             className="h-10"
                         />
                     </div>
 
+                    {/* Email field */}
                     <div className="space-y-2">
                         <Label htmlFor="email">Email Address</Label>
                         <Input
@@ -46,10 +97,14 @@ const RegisterForm = () => {
                             name="email"
                             type="email"
                             placeholder="Enter your email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
                             className="h-10"
                         />
                     </div>
 
+                    {/* Image field */}
                     <div className="space-y-2">
                         <Label htmlFor="image">Profile Photo Link</Label>
                         <Input
@@ -57,10 +112,13 @@ const RegisterForm = () => {
                             name="image"
                             type="url"
                             placeholder="Enter the photo url"
+                            value={image}
+                            onChange={(e) => setImage(e.target.value)}
                             className="h-10"
                         />
                     </div>
 
+                    {/* Password field */}
                     <div className="space-y-2">
                         <Label htmlFor="password">Password</Label>
                         <Input
@@ -68,10 +126,16 @@ const RegisterForm = () => {
                             name="password"
                             type="password"
                             placeholder="Create a strong password"
+                            minLength={8}
+                            maxLength={128}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
                             className="h-10"
                         />
                     </div>
 
+                    {/* Confirm Password field */}
                     <div className="space-y-2">
                         <Label htmlFor="confirmPassword">Confirm Password</Label>
                         <Input
@@ -79,12 +143,29 @@ const RegisterForm = () => {
                             name="confirmPassword"
                             type="password"
                             placeholder="Confirm your password"
+                            minLength={8}
+                            maxLength={128}
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            required
                             className="h-10"
                         />
                     </div>
 
-                    <Button type="submit" className="h-10 w-full">
-                        Create Account
+                    {/* Error rendering */}
+                    {error && (
+                        <p className="text-sm text-red-500">
+                            {error}
+                        </p>
+                    )}
+
+                    {/* Creating account button */}
+                    <Button 
+                        type="submit" 
+                        className="h-10 w-full"
+                        disabled = {isLoading}
+                    >
+                        { isLoading? "Creating Account ..." : "Create Account"}
                     </Button>
                 </form>
 
